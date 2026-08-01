@@ -55,9 +55,9 @@ function deriveStatus(s, last) {
 
 function deriveActivity(s, last, status) {
   if (status === 'finished') return `completed ${s.end_reason || ''}`.trim();
-  if (status === 'idle') return `idle since ${Math.round((now() - last.timestamp) / 60)}m`;
+  if (status === 'idle') return last ? `idle since ${Math.round((now() - last.timestamp) / 60)}m` : 'idle';
   if (status === 'starting') return 'waiting for model response';
-  if (!last) return 'no activity';
+  if (!last || !last.role) return 'no activity';
   // tool_running — extract tool name from tool_calls JSON or tool_name
   if (status === 'tool_running') {
     if (last.role === 'assistant' && last.tool_calls) {
