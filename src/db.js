@@ -78,9 +78,10 @@ function deriveActivity(s, last, status) {
 }
 
 export function getSessions(limit = 30) {
+  // Only active sessions — `ended_at IS NULL` means still running
   const rows = db.prepare(
     `SELECT id, source, model, title, display_name, started_at, ended_at, end_reason, message_count, tool_call_count, input_tokens, output_tokens, cwd
-     FROM sessions ORDER BY started_at DESC LIMIT ?`
+     FROM sessions WHERE ended_at IS NULL ORDER BY started_at DESC LIMIT ?`
   ).all(limit);
 
   return rows.map(s => {
