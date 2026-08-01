@@ -1,0 +1,21 @@
+[Unit]
+Description=Hermes Live — session status monitor API
+After=network.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/root/AI/hermes-live
+ExecStart=/usr/bin/node /root/AI/hermes-live/src/index.js
+Restart=on-failure
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+Environment="NODE_ENV=production"
+Environment="PORT=9002"
+Environment="BIND_HOST=0.0.0.0"
+Environment="HERMES_HOME=/root/.hermes"
+
+[Install]
+WantedBy=multi-user.target
