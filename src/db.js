@@ -47,7 +47,8 @@ function deriveStatus(s, last) {
   if (last.role === 'user') return 'starting';
   if (last.role === 'assistant' && !last.finish_reason) return 'thinking';
   if (last.role === 'assistant' && last.finish_reason === 'tool_calls') return 'tool_running';
-  if (last.role === 'tool') return 'tool_running';
+  // Tool returned; assistant is processing the result.
+  if (last.role === 'tool') return 'thinking';
   // assistant with finish_reason=stop → model done, waiting for user = idle
   if (last.role === 'assistant' && last.finish_reason === 'stop') return 'idle';
   return 'thinking';
