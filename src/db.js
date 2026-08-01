@@ -79,15 +79,20 @@ function deriveActivity(s, last, status) {
 
 export function getSessions(limit = 30) {
   // Only active sessions — `ended_at IS NULL` means still running
+  // Sort by last activity (latest message timestamp), not session creation
   const rows = db.prepare(
-    `SELECT id, source, model, title, display_name, started_at, ended_at, end_reason, message_count, tool_call_count, input_tokens, output_tokens, cwd
-     FROM sessions WHERE ended_at IS NULL ORDER BY started_at DESC LIMIT ?`
+    `SELECT s.id, s.source, s.model, s.title, s.display_name, s.started_at, s.ended_at, s.end_reason, s.message_count, s.tool_call_count, s.input_tokens, s.output_tokens, s.cwd,
+            (SELECT MAX(m.timestamp) FROM messages m WHERE m.session_id = s.id) AS last_activity
+     FROM sessions s
+     WHERE s.ended_at IS NULL
+     ORDER BY last_activity DESC
+     LIMIT ?`
   ).all(limit);
 
   return rows.map(s => {
     const last = getLastMessage(s.id);
     const status = deriveStatus(s, last);
-    const lastTs = last ? last.timestamp : s.started_at;
+    const lastTs = last ? last.timestamp : (s.last_activity || s.started_at);
     return {
       id: s.id,
       source: s.source,
