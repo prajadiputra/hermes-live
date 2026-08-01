@@ -16,6 +16,8 @@ Environment="NODE_ENV=production"
 Environment="PORT=9002"
 Environment="BIND_HOST=0.0.0.0"
 Environment="HERMES_HOME=/root/.hermes"
+MemoryMax=256M
+MemoryHigh=200M
 
 [Install]
 WantedBy=multi-user.target
